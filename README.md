@@ -7,7 +7,9 @@
 <!-- BLOG_POSTS:START -->
 ### ☘️ [aik8s.run](https://aik8s.run/)
 
-- [Visit aik8s.run](https://aik8s.run/)
+- 📝 [CubeSandbox v0.9.1 原地滚动升级与新特性实测：Cubestor 共享盘、一键迁移、全局黑名单与上游修复闭环](https://aik8s.run/ai-k8s/rag-agent/cubesandbox-v091-upgrade-practice/) - 2026-12-23
+- 📝 [XBuddy 实践复盘：当企业 IM 深度融合企业个人 Agent，研发与协作提效的本质是什么](https://aik8s.run/ai-k8s/practices/xbuddy-enterprise-im-personal-agent-journey/) - 2026-12-23
+- 📝 [H20 训练队列利用率仅 45.96% 排障实录：从卡时拆解锁定单卡 Xid 109 隐形坏卡与离线评估链路瓶颈](https://aik8s.run/ai-k8s/practices/h20-training-queue-low-utilization-forensics/) - 2026-12-21
 
 ### 🏠 [runzhliu.cn](https://runzhliu.cn/)
 
@@ -20,7 +22,7 @@
 
 <!-- CONTRIBUTED_PROJECTS:START -->
 📦 Tracking **32** public repositories under `runzhliu` and **35** external public projects with recognized GitHub contributions.
-📈 Recent activity covers the last **365** days: **1455** commits, PRs, reviews and issues across **13** repositories.
+📈 Recent activity covers the last **365** days: **1458** commits, PRs, reviews and issues across **13** repositories.
 
 ### ✨ Featured Projects
 
@@ -28,7 +30,7 @@
   🔍微信聊天数据分析的本地化AI-agent(Docker/Windows/MacOS) · AI分身 / 大模型分析 / 好友排行 / 词云 / 情感趋势 / 群聊画像
 - **[runzhliu/deepseek-harness-docker](https://github.com/runzhliu/deepseek-harness-docker)** - JavaScript · ⭐ 223 stars · 🍴 37 forks · 115 commits, 11 PRs  
   Community Docker and Kubernetes packaging for DeepSeek Harness (@deepseek-ai/dsh), with a hardened image, Compose stack, Helm chart, Web UI, and he...
-- **[runzhliu/aik8s](https://github.com/runzhliu/aik8s)** - Python · ⭐ 71 stars · 🍴 9 forks · 409 commits, 1 PR, 2 issues  
+- **[runzhliu/aik8s](https://github.com/runzhliu/aik8s)** - Python · ⭐ 71 stars · 🍴 9 forks · 411 commits, 1 PR, 2 issues  
   AI/LLM on Kubernetes 基础设施知识库：涵盖 GPU、大数据、调度、分布式训练、LLM 推理、RAG、Agent 与生产运维。| AI/LLM on Kubernetes Infrastructure Knowledge Base: Covering GPUs, big da...
 - **[runzhliu/docker-antigravity](https://github.com/runzhliu/docker-antigravity)** - Dockerfile · ⭐ 22 stars · 🍴 5 forks · 19 commits, 1 PR  
   Self-hosted Antigravity in Docker with a browser-accessible GUI via Selkies (WebRTC). No local install needed — deploy on any server or NAS.
@@ -56,11 +58,11 @@
   Kubernetes Operator for Zookeeper
 - **[awesome-dsh-plugin/awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)** - JavaScript · ⭐ 27K stars · 🍴 12K forks · 2 authored PRs · 2 commits, 2 PRs  
   A curated list of plugins for DeepSeek Harness (dsh) · DeepSeek Harness 插件精选列表
-- **[kubernetes-sigs/agent-sandbox](https://github.com/kubernetes-sigs/agent-sandbox)** - Go · ⭐ 5K stars · 🍴 695 forks · 2 authored PRs · 1 commit, 2 PRs  
+- **[kubernetes-sigs/agent-sandbox](https://github.com/kubernetes-sigs/agent-sandbox)** - Go · ⭐ 5K stars · 🍴 696 forks · 2 authored PRs · 1 commit, 2 PRs  
   agent-sandbox enables easy management of isolated, stateful, singleton workloads, ideal for use cases like AI agent runtimes and reinforcement lear...
 - **[kubernetes/website](https://github.com/kubernetes/website)** - HTML · ⭐ 5.5K stars · 🍴 16K forks · 1 authored PR, 1 authored issue  
   Kubernetes website and documentation repo:
-- **[NVIDIA/dcgm-exporter](https://github.com/NVIDIA/dcgm-exporter)** - Go · ⭐ 2K stars · 🍴 376 forks · 2 authored PRs  
+- **[NVIDIA/dcgm-exporter](https://github.com/NVIDIA/dcgm-exporter)** - Go · ⭐ 2K stars · 🍴 375 forks · 2 authored PRs  
   NVIDIA hardware telemetry for Prometheus.
 - **[kubernetes-sigs/scheduler-plugins](https://github.com/kubernetes-sigs/scheduler-plugins)** - Go · ⭐ 1.3K stars · 🍴 626 forks · 1 authored PR, 1 reviewed PR  
   Repository for out-of-tree scheduler plugins based on scheduler framework.
@@ -84,11 +86,11 @@
   Kubernetes Operator for Zookeeper
 - **[awesome-dsh-plugin/awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)** - JavaScript · ⭐ 27K stars · 🍴 12K forks · 2 authored PRs · 2 commits, 2 PRs  
   A curated list of plugins for DeepSeek Harness (dsh) · DeepSeek Harness 插件精选列表
-- **[kubernetes-sigs/agent-sandbox](https://github.com/kubernetes-sigs/agent-sandbox)** - Go · ⭐ 5K stars · 🍴 695 forks · 2 authored PRs · 1 commit, 2 PRs  
+- **[kubernetes-sigs/agent-sandbox](https://github.com/kubernetes-sigs/agent-sandbox)** - Go · ⭐ 5K stars · 🍴 696 forks · 2 authored PRs · 1 commit, 2 PRs  
   agent-sandbox enables easy management of isolated, stateful, singleton workloads, ideal for use cases like AI agent runtimes and reinforcement lear...
 - **[kubernetes/website](https://github.com/kubernetes/website)** - HTML · ⭐ 5.5K stars · 🍴 16K forks · 1 authored PR, 1 authored issue  
   Kubernetes website and documentation repo:
-- **[NVIDIA/dcgm-exporter](https://github.com/NVIDIA/dcgm-exporter)** - Go · ⭐ 2K stars · 🍴 376 forks · 2 authored PRs  
+- **[NVIDIA/dcgm-exporter](https://github.com/NVIDIA/dcgm-exporter)** - Go · ⭐ 2K stars · 🍴 375 forks · 2 authored PRs  
   NVIDIA hardware telemetry for Prometheus.
 - **[kubernetes-sigs/scheduler-plugins](https://github.com/kubernetes-sigs/scheduler-plugins)** - Go · ⭐ 1.3K stars · 🍴 626 forks · 1 authored PR, 1 reviewed PR  
   Repository for out-of-tree scheduler plugins based on scheduler framework.
@@ -102,7 +104,7 @@
   Complete container management platform
 - **[cilium/cilium](https://github.com/cilium/cilium)** - Go · ⭐ 26K stars · 🍴 4.3K forks · 1 authored PR  
   eBPF-based Networking, Security, and Observability
-- **[timqian/chinese-independent-blogs](https://github.com/timqian/chinese-independent-blogs)** - JavaScript · ⭐ 25K stars · 🍴 2.8K forks · 1 authored PR  
+- **[timqian/chinese-independent-blogs](https://github.com/timqian/chinese-independent-blogs)** - JavaScript · ⭐ 25K stars · 🍴 2.9K forks · 1 authored PR  
   中文独立博客列表
 - **[labring/sealos](https://github.com/labring/sealos)** - Go · ⭐ 18K stars · 🍴 2.5K forks · 1 authored PR  
   Deploy real projects from GitHub or your AI coding agent, then keep them running with AI-powered operations.

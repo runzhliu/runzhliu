@@ -21,6 +21,13 @@ const BLOG_SITES = [
     // articles live at /ai-k8s/<section>/<slug>/.
     minPathSegments: 3,
     excludedPathSegments: ["assets", "readme"],
+    // Fallback via GitHub API when Cloudflare blocks GitHub Actions runner IPs (HTTP 403).
+    githubFallback: {
+      repo: process.env.AIK8S_REPO || "runzhliu/aik8s",
+      branch: process.env.AIK8S_BRANCH || "main",
+      docsPrefix: "docs/",
+      articlesPath: "docs/ai-k8s",
+    },
   },
   {
     name: "runzhliu.cn",
@@ -340,6 +347,95 @@ async function githubRest(endpoint, params = {}) {
   return payload;
 }
 
+function extractMarkdownTitle(markdown) {
+  const fm = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (fm) {
+    const titleLine = fm[1].match(/^title:\s*(.+)$/m);
+    if (titleLine) {
+      return titleLine[1].trim().replace(/^["']|["']$/g, "");
+    }
+  }
+  const h1 = markdown.match(/^#\s+(.+)$/m);
+  return h1 ? h1[1].trim() : "";
+}
+
+async function fetchBlogPostsFromGitHub(site) {
+  const fb = site.githubFallback;
+  if (!fb) return [];
+
+  const commits = await githubRest(`/repos/${fb.repo}/commits`, {
+    sha: fb.branch,
+    path: fb.articlesPath,
+    per_page: 25,
+  });
+
+  const posts = [];
+  const seen = new Set();
+
+  for (const summary of commits || []) {
+    if (posts.length >= BLOG_POST_LIMIT) break;
+    const sha = summary?.sha;
+    const date = (summary?.commit?.committer?.date || summary?.commit?.author?.date || "").slice(0, 10);
+    if (!sha || !date) continue;
+
+    const detail = await githubRest(`/repos/${fb.repo}/commits/${sha}`);
+    const files = (detail.files || []).filter((f) => {
+      if (!f.filename || f.status === "removed") return false;
+      if (!f.filename.startsWith(fb.docsPrefix) || !f.filename.endsWith(".md")) return false;
+      const base = path.posix.basename(f.filename).toLowerCase();
+      if (base === "index.md" || base === "readme.md") return false;
+      const rel = f.filename.slice(fb.docsPrefix.length).replace(/\.md$/i, "");
+      const segments = rel.split("/").filter(Boolean);
+      if (segments.length < (site.minPathSegments || 1)) return false;
+      if (segments.some((seg) => site.excludedPathSegments?.includes(seg.toLowerCase()))) return false;
+      return true;
+    });
+
+    // Prefer newly added article files over incidental index/cross-link edits in the same commit
+    files.sort((a, b) => (a.status === "added" ? 0 : 1) - (b.status === "added" ? 0 : 1));
+
+    for (const file of files) {
+      if (posts.length >= BLOG_POST_LIMIT) break;
+      const rel = file.filename.slice(fb.docsPrefix.length).replace(/\.md$/i, "");
+      const url = absoluteUrl(`/${rel}/`, site.url);
+      if (seen.has(url)) continue;
+
+      const rawUrl = `https://raw.githubusercontent.com/${fb.repo}/${fb.branch}/${file.filename}`;
+      const rawRes = await fetch(rawUrl, {
+        headers: { "User-Agent": `${USERNAME}-profile-readme` },
+      });
+      if (!rawRes.ok) continue;
+      const md = await rawRes.text();
+      // Skip redirect stubs
+      if (/http-equiv=["']refresh["']/i.test(md)) continue;
+      const title = extractMarkdownTitle(md);
+      if (!title) continue;
+
+      seen.add(url);
+      posts.push({ title, url, date });
+    }
+  }
+
+  return posts;
+}
+
+function extractExistingSiteLines(readme, site) {
+  const start = readme.indexOf(BLOG_START);
+  const end = readme.indexOf(BLOG_END);
+  if (start === -1 || end === -1 || start > end) return [];
+  const block = readme.slice(start + BLOG_START.length, end);
+  const heading = `### ${site.icon} [${site.name}](${site.url})`;
+  const idx = block.indexOf(heading);
+  if (idx === -1) return [];
+  const rest = block.slice(idx + heading.length);
+  const nextHeading = rest.search(/\n###\s+/);
+  const section = nextHeading === -1 ? rest : rest.slice(0, nextHeading);
+  return section
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("- 📝 "));
+}
+
 async function fetchBlogPosts(site) {
   try {
     const response = await fetch(site.feedUrl, {
@@ -353,7 +449,7 @@ async function fetchBlogPosts(site) {
     }
 
     const xml = await response.text();
-    return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)]
+    const posts = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)]
       .map((match) => {
         const item = match[1];
         return {
@@ -371,19 +467,35 @@ async function fetchBlogPosts(site) {
         (segment) => site.excludedPathSegments?.includes(segment.toLowerCase()),
       ))
       .slice(0, BLOG_POST_LIMIT);
+    if (posts.length) return posts;
+    throw new Error(`${site.name} feed returned 0 matching articles`);
   } catch (error) {
-    console.warn(`Unable to update ${site.name} posts: ${error.message}`);
+    console.warn(`Unable to update ${site.name} posts from feed: ${error.message}`);
+    if (site.githubFallback) {
+      try {
+        const fallbackPosts = await fetchBlogPostsFromGitHub(site);
+        if (fallbackPosts.length) {
+          console.log(`Loaded ${fallbackPosts.length} ${site.name} posts via GitHub fallback (${site.githubFallback.repo}).`);
+          return fallbackPosts;
+        }
+      } catch (fbError) {
+        console.warn(`GitHub fallback for ${site.name} also failed: ${fbError.message}`);
+      }
+    }
     return [];
   }
 }
 
-function buildBlogMarkdown(sitePosts) {
+function buildBlogMarkdown(sitePosts, existingReadme = "") {
   return sitePosts
     .map(({ site, posts }) => {
       const heading = `### ${site.icon} [${site.name}](${site.url})`;
-      const links = posts.length
-        ? posts.map((post) => `- 📝 [${post.title}](${post.url}) - ${post.date}`).join("\n")
-        : `- [Visit ${site.name}](${site.url})`;
+      if (posts.length) {
+        const links = posts.map((post) => `- 📝 [${post.title}](${post.url}) - ${post.date}`).join("\n");
+        return `${heading}\n\n${links}`;
+      }
+      const preserved = extractExistingSiteLines(existingReadme, site);
+      const links = preserved.length ? preserved.join("\n") : `- [Visit ${site.name}](${site.url})`;
       return `${heading}\n\n${links}`;
     })
     .join("\n\n");
@@ -642,7 +754,7 @@ function replaceSection(content, startMarker, endMarker, generated) {
 }
 
 const nextReadme = replaceSection(
-  replaceSection(readme, BLOG_START, BLOG_END, buildBlogMarkdown(sitePosts)),
+  replaceSection(readme, BLOG_START, BLOG_END, buildBlogMarkdown(sitePosts, readme)),
   CONTRIBUTIONS_START,
   CONTRIBUTIONS_END,
   buildMarkdown(data),
